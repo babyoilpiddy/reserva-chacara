@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<!-- saved from url=(0089)file:///C:/Users/santo/curseforge/minecraft/Instances/HardcoreButHarder/config/index.html -->
+<html lang="pt-BR" class="dark-mode"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chácara Paraíso: Reserva</title>
+    
+    <link rel="stylesheet" href="./Chácara Paraíso para clientes_files/all.min.css">
+    
+    <style>
+        /* ========================================================= */
+        /* CSS GERAL E TEMAS */
+        /* ========================================================= */
+        :root {
+            --bg-color: #f0f2f5; 
+            --text-color: #333333; 
+            --primary-color: #007bff;
+            --secondary-bg: #ffffff; 
+            --border-color: #ced4da; 
+            --shadow: 0 6px 15px rgba(0, 0, 0, 0.1); 
+            --header-text-color: #212529; 
+            --whatsapp-color: #25D366; 
+            --input-bg: #f8f9fa; 
+            --reserved-bg: #dc3545; 
+            --pending-bg: #ffc107; 
+            --warning-text: #856404; 
+        }
+
+        /* Tema Escuro Padrão */
+        .dark-mode {
+            --bg-color: #1a1e23; 
+            --text-color: #e0e0e0; 
+            --primary-color: #4da6ff; 
+            --secondary-bg: #212529; 
+            --border-color: #495057; 
+            --shadow: 0 6px 15px rgba(0, 0, 0, 0.5); 
+            --header-text-color: #f8f9fa; 
+            --input-bg: #2c3138;
+            --reserved-bg: #c82333; 
+            --pending-bg: #d39e00; 
+            --warning-text: #f8f9fa; 
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0; padding: 0; display: flex; flex-direction: column;
+            align-items: center; min-height: 100vh;
+            transition: background-color 0.5s, color 0.5s;
+        }
+        
+        html.dark-mode, body.dark-mode {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        .main-header { font-size: 3em; font-weight: 800; margin-top: 50px; margin-bottom: 30px; color: var(--primary-color); }
+        
+        .gui-container {
+            width: 95%; max-width: 900px; display: flex; gap: 20px; margin-bottom: 80px; z-index: 1; 
+        }
+        
+        .panel {
+            background: var(--secondary-bg); padding: 30px; border-radius: 12px; box-shadow: var(--shadow); flex: 1; 
+        }
+        #reservation-panel { flex: 2; }
+        #summary-panel { flex: 1; }
+
+        #welcome-message {
+            font-size: 1.8em; font-weight: 600; color: var(--header-text-color); 
+            text-align: left; margin-top: 0; margin-bottom: 25px;
+            border-bottom: 1px solid var(--border-color); padding-bottom: 10px;
+            cursor: default;
+        }
+
+        .input-group { margin-bottom: 25px; }
+        .input-group-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 20px 15px; margin-bottom: 30px; 
+        }
+        
+        label { display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-color); }
+        input, select {
+            width: 100%; padding: 12px 15px; border: 1px solid var(--border-color);
+            border-radius: 8px; box-sizing: border-box; background: var(--input-bg); 
+            color: var(--text-color); font-size: 16px; transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        input:focus, select:focus {
+            border-color: var(--primary-color); 
+            box-shadow: 0 0 0 0.2rem rgba(77, 166, 255, 0.25); outline: none;
+        }
+        .whatsapp-btn {
+            padding: 15px 20px; border: none; border-radius: 8px; cursor: pointer;
+            font-size: 18px; font-weight: bold; width: 100%; display: flex;
+            align-items: center; justify-content: center; gap: 10px;
+            background-color: var(--whatsapp-color); color: white;
+            transition: all 0.3s; box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15); 
+        }
+        .whatsapp-btn:hover:not(:disabled) { background-color: #1eac4a; transform: translateY(-1px); }
+        .whatsapp-btn:disabled { background-color: #cccccc; cursor: not-allowed; box-shadow: none; }
+
+        /* --- Seção de Datas Reservadas --- */
+        #reserved-dates-section { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border-color); }
+        #reserved-dates-section h3 { color: var(--primary-color); margin-top: 0; font-size: 1.5em; }
+        .reserved-list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+        .reserved-list li { padding: 5px 10px; border-radius: 5px; font-size: 0.9em; color: white; }
+        .reserved-list .confirmed { background: var(--reserved-bg); }
+        .reserved-list .pending { background: var(--pending-bg); color: var(--warning-text); font-weight: bold;}
+
+        /* --- Configurações e Admin na Engrenagem --- */
+        #settings-toggle { 
+            position: absolute; top: 15px; right: 15px; font-size: 20px; 
+            cursor: pointer; z-index: 1000; color: var(--primary-color); 
+        }
+        #settings-panel {
+            position: absolute; top: 50px; right: 15px; width: 280px; 
+            background: var(--secondary-bg); box-shadow: var(--shadow);
+            padding: 15px; border-radius: 10px; 
+            z-index: 999; display: none; 
+            border: 1px solid var(--border-color); 
+        }
+        #settings-panel.open { display: block; }
+        #settings-panel button {
+            margin: 5px 0; padding: 8px; width: 100%;
+            border: 1px solid var(--primary-color); border-radius: 5px;
+            background: transparent; color: var(--text-color); cursor: pointer;
+        }
+        #settings-panel button:hover { background-color: var(--primary-color); color: white; }
+        
+        #admin-access-panel { margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--border-color); }
+        #admin-tools { display: none; margin-top: 10px; }
+        #admin-tools.active { display: block; }
+        #password-error { color: var(--reserved-bg); font-size: 0.9em; margin-top: 5px; display: none; }
+        
+        /* Estilos para a nova seção de admin */
+        #admin-list-container {
+            margin-top: 10px;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            background: var(--input-bg);
+        }
+        .admin-list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 0;
+            font-size: 0.9em;
+        }
+        .admin-list-item button {
+            width: auto;
+            padding: 3px 8px;
+            font-size: 0.8em;
+            background-color: var(--reserved-bg);
+            color: white;
+            border: none;
+        }
+        .admin-list-item button:hover {
+            background-color: #a71d2a;
+        }
+        
+        /* PAINEL DE NOTIFICAÇÕES ADMIN (Modal) */
+        #admin-notifications-panel {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9); z-index: 2000;
+            display: none; justify-content: center; align-items: center;
+        }
+        #admin-notifications-panel.active { display: flex; }
+        .notification-content {
+            background: var(--secondary-bg); padding: 25px; border-radius: 10px;
+            width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto;
+            box-shadow: var(--shadow); position: relative;
+        }
+        .notification-header {
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 20px;
+        }
+        .notification-header h4 { margin: 0; color: var(--primary-color); }
+        .notification-close { background: none; border: none; font-size: 1.5em; cursor: pointer; color: var(--text-color); }
+        .notification-card { border: 1px solid var(--border-color); border-radius: 8px; padding: 15px; margin-bottom: 15px; background: var(--input-bg); }
+        .notification-actions { margin-top: 15px; display: flex; gap: 10px; }
+        .notification-actions button {
+            padding: 8px 15px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; color: white; transition: opacity 0.3s; flex-grow: 1;
+        }
+        .confirm-btn { background: var(--whatsapp-color); }
+        .delete-btn { background: var(--reserved-bg); }
+        
+        /* ========================================================= */
+        /* MODAL DE FEEDBACK */
+        /* ========================================================= */
+        #feedback-modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.9); z-index: 3000;
+            display: none; justify-content: center; align-items: center;
+        }
+        .feedback-content {
+            background: var(--secondary-bg); padding: 30px; border-radius: 15px;
+            width: 90%; max-width: 400px; text-align: center; position: relative;
+            box-shadow: var(--shadow);
+        }
+        .feedback-close {
+            position: absolute; top: 10px; right: 15px; background: none; border: none; font-size: 1.5em; cursor: pointer; color: var(--text-color);
+        }
+        .rating-stars {
+            font-size: 3em; color: gold; margin: 20px 0;
+        }
+        .rating-stars i {
+            cursor: pointer; margin: 0 5px; transition: transform 0.2s;
+        }
+        .rating-stars i:hover { transform: scale(1.1); }
+        .selected { color: orange; }
+
+        @keyframes pulse {
+            0% { transform: scale(0.9); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(0.9); }
+        }
+        .rating-stars i { animation: pulse 2s infinite ease-in-out; }
+        
+        #negative-feedback { margin-top: 15px; display: none; }
+        #negative-feedback textarea {
+            width: 100%; height: 80px; margin-top: 10px; resize: none;
+            padding: 10px; border-radius: 5px; border: 1px solid var(--border-color);
+        }
+        .sad-emojis { 
+            font-size: 2.5em; margin-bottom: 10px;
+        }
+        .sad-emojis span {
+            display: inline-block;
+            animation: bounce-fall 1s ease-out forwards;
+        }
+        @keyframes bounce-fall {
+            0% { transform: translateY(-500px) rotate(0deg); opacity: 1; }
+            50% { transform: translateY(0) rotate(10deg); }
+            75% { transform: translateY(-20px) rotate(-10deg); }
+            100% { transform: translateY(0) rotate(0deg); opacity: 1; }
+        }
+        
+        .firework {
+            position: absolute;
+            width: 0.5px; height: 0.5px;
+            border-radius: 50%;
+            opacity: 0;
+            animation: explode 0.5s ease-out forwards;
+        }
+        @keyframes explode {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(10); opacity: 0; }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .gui-container { flex-direction: column; gap: 30px; max-width: 95%; }
+            .input-group-grid { grid-template-columns: 1fr; gap: 20px; }
+            .notification-actions { flex-direction: column; }
+        }
+
+    </style>
+</head>
+<body class="dark-mode"> 
+    
+    <div id="settings-toggle" onclick="toggleSettings()">
+        <i class="fas fa-cog"></i>
+    </div>
+    
+    <div id="settings-panel" class="">
+        <p style="margin: 0; font-weight: bold; color: var(--header-text-color);">Aparência:</p>
+        <button onclick="setTheme(&#39;light&#39;)">Tema Claro</button>
+        <button onclick="setTheme(&#39;dark&#39;)">Tema Escuro</button>
+
+        <div id="admin-access-panel">
+            <p style="margin: 15px 0 10px 0; font-weight: bold; color: var(--primary-color); border-top: 1px solid var(--border-color); padding-top: 10px;">
+                Acesso Administrativo
+            </p>
+            <div id="admin-login" style="display: block;">
+                 <input type="password" id="admin-password" placeholder="Insira a Senha Admin" onkeydown="handleAdminPasswordKey(event)">
+                 <button onclick="checkAdminPassword()">Acessar</button>
+                 <p id="password-error">Senha incorreta.</p>
+            </div>
+            
+            <div id="admin-tools">
+                <p style="color: var(--whatsapp-color); font-weight: bold; margin-bottom: 10px;">Acesso Liberado.</p>
+                <button onclick="openAdminNotifications()">Gerenciar Reservas Pendentes</button>
+                
+                <p style="font-weight: bold; margin-top: 15px; margin-bottom: 5px; color: var(--header-text-color);">
+                    Lista de Administradores:
+                </p>
+                <div id="admin-list-container">
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <h1 class="main-header">CHÁCARA</h1>
+
+    <div class="gui-container">
+        
+        <div id="reservation-panel" class="panel">
+            <h2 id="welcome-message">Olá, Visitante</h2>
+            
+            <form id="reservation-form">
+                <div class="input-group">
+                    <label for="user-name">Nome Completo do Alugador (Mínimo 2 palavras)</label>
+                    <input type="text" id="user-name" placeholder="Seu Nome e Sobrenome" required="">
+                </div>
+
+                <div class="input-group-grid">
+                    <div>
+                        <label for="start-date">Data de Início</label>
+                        <input type="date" id="start-date" required="">
+                    </div>
+                    <div>
+                        <label for="start-time">Hora de Entrada (Das)</label>
+                        <input type="time" id="start-time" value="09:00" required="">
+                    </div>
+                    <div>
+                        <label for="end-date">Data de Saída</label>
+                        <input type="date" id="end-date" required="">
+                    </div>
+                    <div>
+                        <label for="end-time">Hora de Saída (Até)</label>
+                        <input type="time" id="end-time" value="18:00" required="">
+                    </div>
+                </div>
+
+                <button type="button" class="whatsapp-btn" id="finalize-btn" disabled="" style="background-color: var(--whatsapp-color);">Finalizar Reserva (WhatsApp)</button>
+                
+                <p id="name-error" style="color: var(--reserved-bg); font-size: 0.9em; margin-top: 10px; display: block;">O nome completo deve conter pelo menos duas palavras.</p>
+            </form>
+
+            <div id="reserved-dates-section">
+                <h3>Disponibilidade</h3>
+                <p style="font-size: 0.9em; margin-bottom: 15px;">
+                    Datas em <span style="background: var(--reserved-bg); padding: 2px 5px; border-radius: 3px; color: white;">vermelho</span> estão confirmadas (bloqueadas). Datas em <span style="background: var(--pending-bg); padding: 2px 5px; border-radius: 3px; color: var(--warning-text);">amarelo</span> estão sob análise (pendentes).
+                </p>
+                <ul class="reserved-list" id="reserved-dates-list"><li class="confirmed">01/11/2025 - 02/11/2025</li><li class="confirmed">08/11/2025 - 09/11/2025</li><li class="confirmed">15/11/2025 - 16/11/2025</li><li class="confirmed">22/11/2025 - 23/11/2025</li><li class="confirmed">29/11/2025 - 30/11/2025</li><li class="confirmed">06/12/2025 - 07/12/2025</li><li class="confirmed">13/12/2025 - 14/12/2025</li><li class="confirmed">20/12/2025 - 21/12/2025</li><li class="confirmed">24/12/2025 - 25/12/2025</li><li class="confirmed">10/01/2026 - 11/01/2026</li><li class="confirmed">17/01/2026 - 17/01/2026</li><li class="confirmed">24/01/2026 - 25/01/2026</li><li class="confirmed">30/01/2026 - 31/01/2026</li><li class="confirmed">01/02/2026 - 01/02/2026</li></ul>
+            </div>
+        </div>
+
+        <div id="summary-panel" class="panel">
+            <div id="price-summary">
+                <h4>VALOR TOTAL</h4>
+                <span id="price-value">R$ 0,00</span>
+                <small style="display: block; margin-top: 10px;">(0 Diárias @ R$ 400/dia)</small>
+            </div>
+            
+            <div style="padding-top: 10px;">
+                <h4 style="color: var(--primary-color); margin-top: 0;">Regras &amp; Contato</h4>
+                <p style="font-size: 0.9em; margin-bottom: 15px;">
+                    A pré-reserva será enviada via WhatsApp para análise. A data só será bloqueada após confirmação do Admin e pagamento.
+                </p>
+                <a href="https://wa.me/5512988922302?text=Ol%C3%A1%2C%20gostaria%20de%20informa%C3%A7%C3%B5es%20sobre%20a%20reserva." target="_blank" class="contact-link" style="color: var(--whatsapp-color);">
+                    <i class="fab fa-whatsapp"></i> Fale Conosco (55 12 98892-2302)
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="admin-notifications-panel">
+        <div class="notification-content">
+            <div class="notification-header">
+                <h4>Notificações de Reserva Pendente</h4>
+                <button class="notification-close" onclick="closeAdminNotifications()">×</button>
+            </div>
+            <div id="pending-notifications-list">
+                <p>Nenhuma reserva pendente no momento.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div id="feedback-modal">
+        <div class="feedback-content">
+            <button class="feedback-close" onclick="closeFeedbackModal()">×</button>
+            <h3>Como foi sua experiência?</h3>
+            <p>Seu feedback é importante para nós! (Obrigatório antes de enviar a reserva)</p>
+            
+            <div class="rating-stars" id="rating-stars">
+                <i class="fas fa-star" data-rating="1"></i>
+                <i class="fas fa-star" data-rating="2"></i>
+                <i class="fas fa-star" data-rating="3"></i>
+                <i class="fas fa-star" data-rating="4"></i>
+                <i class="fas fa-star" data-rating="5"></i>
+            </div>
+            
+            <div id="negative-feedback">
+                <div class="sad-emojis">
+                    <span style="animation-delay: 0.1s;">😔</span>
+                    <span style="animation-delay: 0.3s;">😢</span>
+                    <span style="animation-delay: 0.5s;">😞</span>
+                </div>
+                <p style="color: var(--reserved-bg); font-weight: bold;">Aconteceu algo? Reporte em report-bugs</p>
+                <textarea placeholder="Opcional: Descreva brevemente o problema."></textarea>
+            </div>
+            
+             <button class="whatsapp-btn" id="send-feedback-btn" disabled="" style="margin-top: 20px;">
+                Enviar Feedback e Continuar
+            </button>
+        </div>
+        <div id="fireworks-container" style="position: absolute; width: 100%; height: 100%; pointer-events: none;"></div>
+    </div>
+
+    <script>
+        // =========================================================
+        // JAVASCRIPT: Lógica e Fluxo
+        // =========================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            const DIARIA_PRECO = 400;
+            const TAXA_LIMPEZA = 0; 
+            const MS_PER_DAY = 1000 * 60 * 60 * 24; 
+            const WHATSAPP_CONTACT = '5512988922302'; 
+            const CHECKOUT_DEFAULT_HOUR = 9; 
+            
+            // Administradores e Master Admin (PERMANENTES)
+            const MASTER_ADMIN_NAME = 'Eduardo Santos';
+            let ADMINS_LIST = ['Eduardo Santos', 'Marcos', 'Rosangela'];
+            
+            let RESERVED_DATES_RANGES = [];
+            let PENDING_RESERVATIONS = [];
+            let CURRENT_RATING = 0;
+            
+            // Variáveis TEMPORÁRIAS, cujo valor é carregado via sessionStorage
+            let IS_ADMIN_ACTIVE = false;
+            let CURRENT_ADMIN_NAME = ''; 
+            
+            // Elementos da GUI
+            const userNameInput = document.getElementById('user-name');
+            const welcomeMessage = document.getElementById('welcome-message');
+            const startDateInput = document.getElementById('start-date');
+            const endDateInput = document.getElementById('end-date');
+            const startTimeInput = document.getElementById('start-time');
+            const endTimeInput = document.getElementById('end-time');
+            const priceSummaryDiv = document.getElementById('price-summary');
+            const priceValueSpan = document.getElementById('price-value');
+            const finalizeBtn = document.getElementById('finalize-btn');
+            const adminToolsDiv = document.getElementById('admin-tools');
+            const adminLoginDiv = document.getElementById('admin-login');
+            const adminPasswordInput = document.getElementById('admin-password');
+            const passwordErrorP = document.getElementById('password-error');
+            const adminNotificationsPanel = document.getElementById('admin-notifications-panel');
+            const nameErrorP = document.getElementById('name-error');
+            const reservedDatesList = document.getElementById('reserved-dates-list');
+            const adminListContainer = document.getElementById('admin-list-container');
+            
+            // Elementos Feedback Modal
+            const feedbackModal = document.getElementById('feedback-modal');
+            const ratingStarsDiv = document.getElementById('rating-stars');
+            const stars = ratingStarsDiv.querySelectorAll('i');
+            const negativeFeedbackDiv = document.getElementById('negative-feedback');
+            const sendFeedbackBtn = document.getElementById('send-feedback-btn');
+            const fireworksContainer = document.getElementById('fireworks-container');
+
+            // --- GESTÃO DE DADOS (LocalStorage para persistência NECESSÁRIA) ---
+
+            function getAdminPassword() {
+                // Senha Padrão é '1234' (Salva no LocalStorage do arquivo para persistir no download)
+                return localStorage.getItem('ADMIN_PASSWORD') || '1234';
+            }
+
+            function setAdminPassword(newPassword) {
+                localStorage.setItem('ADMIN_PASSWORD', newPassword);
+            }
+            
+            function generateComplexPassword() {
+                const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+';
+                let password = '';
+                for (let i = 0; i < 16; i++) {
+                    password += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                return password;
+            }
+
+            function loadData() {
+                const reserved = localStorage.getItem('RESERVED_DATES');
+                const pending = localStorage.getItem('PENDING_RESERVATIONS');
+                
+                // 🛑 REMOVIDO: Não carrega mais o nome de saudação do localStorage.
+                
+                // Carrega a lista de administradores e a senha (dados que DEVEM persistir no arquivo)
+                const savedAdmins = localStorage.getItem('ADMINS_LIST');
+                if (savedAdmins) {
+                    ADMINS_LIST = JSON.parse(savedAdmins);
+                } else {
+                    localStorage.setItem('ADMINS_LIST', JSON.stringify(ADMINS_LIST));
+                }
+                
+                // ⚠️ Carrega o status de Admin do sessionStorage (Limpa ao fechar a aba)
+                const adminStatus = sessionStorage.getItem('IS_ADMIN_ACTIVE');
+                const adminName = sessionStorage.getItem('CURRENT_ADMIN_NAME');
+                
+                if (adminStatus === 'true') {
+                    IS_ADMIN_ACTIVE = true;
+                    CURRENT_ADMIN_NAME = adminName || '';
+                    adminToolsDiv.classList.add('active');
+                    adminLoginDiv.style.display = 'none';
+                    renderAdminList(); 
+                } else {
+                    IS_ADMIN_ACTIVE = false;
+                    adminToolsDiv.classList.remove('active');
+                    adminLoginDiv.style.display = 'block';
+                }
+
+                // Datas Iniciais (Hardcoded)
+                const INITIAL_RESERVED_DATES = [
+                    ['2025-11-01', '2025-11-02'], ['2025-11-08', '2025-11-09'], ['2025-11-15', '2025-11-16'],
+                    ['2025-11-22', '2025-11-23'], ['2025-11-29', '2025-11-30'],
+                    ['2025-12-06', '2025-12-07'], ['2025-12-13', '2025-12-14'], ['2025-12-20', '2025-12-21'],
+                    ['2025-12-24', '2025-12-25'],
+                    ['2026-01-10', '2026-01-11'], ['2026-01-17', '2026-01-17'], ['2026-01-24', '2026-01-25'],
+                    ['2026-01-30', '2026-01-31'], 
+                    ['2026-02-01', '2026-02-01']
+                ];
+
+                RESERVED_DATES_RANGES = reserved ? JSON.parse(reserved) : INITIAL_RESERVED_DATES;
+                PENDING_RESERVATIONS = pending ? JSON.parse(pending) : [];
+                renderReservedDates(); 
+            }
+
+            function saveData() {
+                // Salva apenas os dados que DEVEM persistir no arquivo (Reservas, Senha e Lista de Admins)
+                localStorage.setItem('RESERVED_DATES', JSON.stringify(RESERVED_DATES_RANGES));
+                localStorage.setItem('PENDING_RESERVATIONS', JSON.stringify(PENDING_RESERVATIONS));
+                localStorage.setItem('ADMINS_LIST', JSON.stringify(ADMINS_LIST));
+                // 🛑 REMOVIDO: Não salva mais o nome na saudação.
+                // O estado de admin (IS_ADMIN_ACTIVE) é salvo no sessionStorage e limpo ao fechar.
+            }
+            
+            // --- FUNÇÕES DE ADMINISTRAÇÃO (SENHA E PRIVILÉGIO) ---
+
+            function isMasterAdmin(name) {
+                return name.trim() === MASTER_ADMIN_NAME;
+            }
+
+            window.checkAdminPassword = function() {
+                const enteredPassword = adminPasswordInput.value;
+                const adminPassword = getAdminPassword();
+                const userName = userNameInput.value.trim();
+
+                // Garante que a pessoa digitou um nome, que será o ID temporário do Admin
+                if (!userName) {
+                    passwordErrorP.textContent = 'Por favor, insira seu nome no campo de reserva antes de logar.';
+                    passwordErrorP.style.display = 'block';
+                    adminPasswordInput.value = ''; 
+                    setTimeout(() => { passwordErrorP.style.display = 'none'; }, 5000);
+                    return;
+                }
+
+                if (enteredPassword === adminPassword && ADMINS_LIST.includes(userName)) {
+                    IS_ADMIN_ACTIVE = true;
+                    CURRENT_ADMIN_NAME = userName;
+                    
+                    // Salva estado de admin no SESSION STORAGE (Temporário - Limpa ao fechar)
+                    sessionStorage.setItem('IS_ADMIN_ACTIVE', 'true');
+                    sessionStorage.setItem('CURRENT_ADMIN_NAME', userName);
+                    
+                    adminToolsDiv.classList.add('active');
+                    adminLoginDiv.style.display = 'none';
+                    passwordErrorP.style.display = 'none';
+                    adminPasswordInput.value = ''; 
+                    document.getElementById('settings-panel').classList.remove('open'); 
+                    
+                    renderAdminList(); 
+                } else if (enteredPassword === adminPassword && !ADMINS_LIST.includes(userName)) {
+                     // Senha correta, mas o nome não está na lista de admins
+                    passwordErrorP.textContent = `Seu nome (${userName}) não está na lista de admins. Peça ao Master Admin para adicioná-lo.`;
+                    passwordErrorP.style.display = 'block';
+                    adminPasswordInput.value = '';
+                    setTimeout(() => { passwordErrorP.style.display = 'none'; }, 5000);
+                }
+                else {
+                    IS_ADMIN_ACTIVE = false;
+                    // Garante que o status temporário seja removido
+                    sessionStorage.removeItem('IS_ADMIN_ACTIVE');
+                    sessionStorage.removeItem('CURRENT_ADMIN_NAME');
+                    
+                    passwordErrorP.textContent = 'Senha incorreta.';
+                    passwordErrorP.style.display = 'block';
+                    adminPasswordInput.value = ''; 
+                    setTimeout(() => { passwordErrorP.style.display = 'none'; }, 3000);
+                }
+            }
+            
+            window.handleAdminPasswordKey = function(event) {
+                if (event.key === 'Enter') {
+                    checkAdminPassword();
+                }
+            }
+
+            window.renderAdminList = function() {
+                adminListContainer.innerHTML = '';
+                const isMaster = isMasterAdmin(CURRENT_ADMIN_NAME);
+
+                ADMINS_LIST.forEach(adminName => {
+                    const item = document.createElement('div');
+                    item.classList.add('admin-list-item');
+                    item.innerHTML = `
+                        <span>${adminName} ${adminName === MASTER_ADMIN_NAME ? '(Master)' : ''}</span>
+                    `;
+                    
+                    // Apenas Master Admin pode ver o botão de remover, e não pode remover a si mesmo
+                    if (isMaster && adminName !== MASTER_ADMIN_NAME) {
+                        const removeBtn = document.createElement('button');
+                        removeBtn.textContent = 'Remover e Trocar Senha';
+                        removeBtn.onclick = () => removeAdminAndChangePassword(adminName);
+                        item.appendChild(removeBtn);
+                    } else if (isMaster && adminName === MASTER_ADMIN_NAME) {
+                        // Exibe a senha atual para o Master Admin
+                        const passwordDisplay = document.createElement('span');
+                        passwordDisplay.style.fontSize = '0.7em';
+                        passwordDisplay.style.color = 'var(--primary-color)';
+                        passwordDisplay.textContent = `Senha Atual: ${getAdminPassword()}`;
+                        item.appendChild(passwordDisplay);
+                    }
+
+                    adminListContainer.appendChild(item);
+                });
+            }
+            
+            window.removeAdminAndChangePassword = function(nameToRemove) {
+                if (!isMasterAdmin(CURRENT_ADMIN_NAME)) {
+                    alert('ERRO DE PRIVILÉGIO: Apenas o Master Admin pode remover outros administradores e mudar a senha.');
+                    return;
+                }
+                
+                if (nameToRemove === MASTER_ADMIN_NAME) {
+                     alert('Não é possível remover o Master Admin.');
+                     return;
+                }
+                
+                if (!confirm(`Tem certeza que deseja remover ${nameToRemove} e mudar a senha de administrador?`)) {
+                    return;
+                }
+
+                // 1. Remove o nome da lista de admins
+                ADMINS_LIST = ADMINS_LIST.filter(name => name !== nameToRemove);
+                
+                // 2. Gera e define a nova senha complexa
+                const newPassword = generateComplexPassword();
+                setAdminPassword(newPassword);
+
+                // 3. Salva a nova lista e renderiza
+                saveData();
+                renderAdminList(); 
+
+                alert(`
+                ✅ ADMIN REMOVIDO: ${nameToRemove} não é mais administrador.
+                
+                ⚠️ NOVA SENHA DE ADMINISTRAÇÃO (APENAS PARA VOCÊ, Master Admin):
+                
+                ${newPassword}
+                
+                Os administradores restantes devem usar esta nova senha para o próximo acesso.
+                `);
+            }
+            
+            // --- CÓDIGO RESTANTE (NÃO PERSISTENTE) ---
+            
+            function hasUserGivenFeedback(name) {
+                // Feedback também é persistente, mas apenas para evitar spam de reservas
+                const feedbackUsers = JSON.parse(localStorage.getItem('FEEDBACK_USERS') || '[]');
+                return feedbackUsers.includes(name);
+            }
+
+            function markUserAsFedback(name) {
+                const feedbackUsers = JSON.parse(localStorage.getItem('FEEDBACK_USERS') || '[]');
+                if (!feedbackUsers.includes(name)) {
+                    feedbackUsers.push(name);
+                    localStorage.setItem('FEEDBACK_USERS', JSON.stringify(feedbackUsers));
+                }
+            }
+
+
+            // --- LÓGICA DE VALIDAÇÃO E CÁLCULO ---
+            
+            function formatDateToDDMMYYYY(dateStr) {
+                if (!dateStr) return '';
+                const parts = dateStr.split('-');
+                return `${parts[2]}/${parts[1]}/${parts[0]}`; 
+            }
+
+            function checkDateRangeOverlap(startStr, endStr, dateRanges) {
+                if (!startStr || !endStr || !dateRanges) return false;
+                const startDate = new Date(startStr + 'T12:00:00');
+                const endDate = new Date(endStr + 'T12:00:00');
+                if (startDate > endDate) return true; 
+                let currentDate = new Date(startDate);
+                while (currentDate <= endDate) {
+                    const checkDateStr = currentDate.getFullYear() + '-' + String(currentDate.getMonth() + 1).padStart(2, '0') + '-' + String(currentDate.getDate()).padStart(2, '0');
+                    for (const range of dateRanges) {
+                        if (checkDateStr >= range[0] && checkDateStr <= range[1]) { return true; }
+                    }
+                    currentDate.setDate(currentDate.getDate() + 1); 
+                }
+                return false; 
+            }
+            
+            function checkReservationConflict(startStr, endStr) {
+                const isConfirmedConflict = checkDateRangeOverlap(startStr, endStr, RESERVED_DATES_RANGES);
+                if (isConfirmedConflict) return 'confirmed';
+                const pendingRanges = PENDING_RESERVATIONS.map(p => [p.startDate, p.endDate]);
+                const isPendingConflict = checkDateRangeOverlap(startStr, endStr, pendingRanges);
+                if (isPendingConflict) return 'pending';
+                return false;
+            }
+
+            function calculateDiarias(startStr, endStr, startHour, endHour) {
+                if (!startStr || !endStr) return { days: 0, isValid: false };
+                const startHourValue = parseInt(startHour.split(':')[0]);
+                const endHourValue = parseInt(endHour.split(':')[0]);
+                const startDate = new Date(startStr + 'T00:00:00');
+                const endDate = new Date(endStr + 'T00:00:00');
+                const daysDifference = Math.round((endDate.getTime() - startDate.getTime()) / MS_PER_DAY);
+                
+                if (daysDifference < 0) return { days: 0, isValid: false };
+
+                let totalDiarias = daysDifference;
+                
+                if (daysDifference === 0 && endHourValue > startHourValue) {
+                    totalDiarias = 1;
+                } else if (daysDifference > 0) {
+                    if (endHourValue > CHECKOUT_DEFAULT_HOUR) {
+                        totalDiarias += 1;
+                    }
+                }
+                
+                if (totalDiarias === 0 && daysDifference >= 0) {
+                    if (startStr !== endStr || (startStr === endStr && endHourValue > startHourValue)) {
+                        totalDiarias = 1;
+                    }
+                }
+
+                return { days: totalDiarias, isValid: totalDiarias > 0 };
+            }
+            
+            function renderReservedDates() {
+                reservedDatesList.innerHTML = '';
+                
+                if (RESERVED_DATES_RANGES.length === 0 && PENDING_RESERVATIONS.length === 0) {
+                    reservedDatesList.innerHTML = '<li>Nenhuma data reservada ou pendente.</li>';
+                    return;
+                }
+
+                RESERVED_DATES_RANGES.forEach(range => {
+                    const li = document.createElement('li');
+                    li.classList.add('confirmed');
+                    li.textContent = `${formatDateToDDMMYYYY(range[0])} - ${formatDateToDDMMYYYY(range[1])}`;
+                    reservedDatesList.appendChild(li);
+                });
+                
+                PENDING_RESERVATIONS.forEach(res => {
+                    const li = document.createElement('li');
+                    li.classList.add('pending');
+                    li.textContent = `${formatDateToDDMMYYYY(res.startDate)} - ${formatDateToDDMMYYYY(res.endDate)} (Pend.)`;
+                    reservedDatesList.appendChild(li);
+                });
+            }
+
+            function validateName(name) {
+                return name.trim().split(/\s+/).length >= 2;
+            }
+
+            function validateAndCalculate() {
+                const name = userNameInput.value.trim();
+                const startStr = startDateInput.value;
+                const endStr = endDateInput.value;
+                const startHour = startTimeInput.value;
+                const endHour = endTimeInput.value;
+                
+                const isNameValid = validateName(name);
+                nameErrorP.style.display = isNameValid ? 'none' : 'block';
+                
+                // ATUALIZA SAUDAÇÃO (apenas em tempo real, sem salvar)
+                const firstName = name.split(' ')[0] || 'Visitante';
+                welcomeMessage.textContent = `Olá, ${firstName}`;
+                
+                const calculation = calculateDiarias(startStr, endStr, startHour, endHour);
+                let days = calculation.days;
+                let price = days * DIARIA_PRECO;
+                let conflictType = checkReservationConflict(startStr, endStr);
+
+                // Lógica principal de validação
+                let isReservationValid = calculation.isValid && days > 0 && !conflictType && isNameValid;
+
+                let totalAPagar = price + TAXA_LIMPEZA; 
+                const formattedPrice = totalAPagar.toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+                
+                priceValueSpan.textContent = `R$ ${formattedPrice}`;
+                priceSummaryDiv.querySelector('small').textContent = `(${days} Diárias @ R$ 400/dia)`;
+                
+                // Lógica de cores do botão e desativação 
+                if (conflictType === 'confirmed') {
+                    finalizeBtn.textContent = '❌ Conflito: Data JÁ RESERVADA';
+                    finalizeBtn.disabled = true;
+                    finalizeBtn.style.backgroundColor = 'var(--reserved-bg)';
+                } else if (conflictType === 'pending') {
+                    finalizeBtn.textContent = '🟡 Conflito: Data SOB ANÁLISE';
+                    finalizeBtn.disabled = true;
+                    finalizeBtn.style.backgroundColor = 'var(--pending-bg)';
+                } else if (!isReservationValid) {
+                    finalizeBtn.textContent = 'Finalizar Reserva (WhatsApp)';
+                    finalizeBtn.disabled = true;
+                    finalizeBtn.style.backgroundColor = 'var(--whatsapp-color)';
+                } else {
+                    finalizeBtn.textContent = `Finalizar Reserva (R$ ${formattedPrice})`;
+                    finalizeBtn.disabled = false;
+                    finalizeBtn.style.backgroundColor = 'var(--whatsapp-color)';
+                }
+            }
+
+            // --- FLUXO DE RESERVA DO USUÁRIO ---
+            
+            function handleFinalizeClick() {
+                const name = userNameInput.value.trim();
+                if (finalizeBtn.disabled) return;
+                
+                // Verifica se o usuário já deu feedback
+                if (hasUserGivenFeedback(name)) {
+                    sendReservationToWhatsapp();
+                } else {
+                    openFeedbackModal();
+                }
+            }
+            
+            function sendReservationToWhatsapp() {
+                const name = userNameInput.value.trim();
+                const startStr = startDateInput.value;
+                const endStr = endDateInput.value;
+                const startHour = startTimeInput.value;
+                const endHour = endTimeInput.value;
+                
+                const calculation = calculateDiarias(startStr, endStr, startHour, endHour);
+                const days = calculation.days;
+
+                const newId = Date.now(); 
+                PENDING_RESERVATIONS.push({
+                    id: newId,
+                    name: name,
+                    startDate: startStr,
+                    endDate: endStr,
+                    startHour: startHour,
+                    endHour: endHour,
+                    days: days
+                });
+                saveData();
+                renderReservedDates(); 
+                validateAndCalculate(); 
+
+                const whatsappMessage = `
+*Nova Pré-Reserva Enviada para Análise*
+
+Nome: ${name}
+Início: ${formatDateToDDMMYYYY(startStr)} às ${startHour}
+Fim: ${formatDateToDDMMYYYY(endStr)} às ${endHour}
+Diárias: ${days}
+
+Aguarde a confirmação do administrador!
+`;
+                window.open(`https://wa.me/${WHATSAPP_CONTACT}?text=${encodeURIComponent(whatsappMessage)}`, '_blank');
+                alert(`Pré-reserva enviada para análise! Aguarde a confirmação do Admin.`);
+            }
+
+            // --- FUNÇÕES DO ADMIN MODAL ---
+            
+            window.openAdminNotifications = function() {
+                renderAdminNotifications();
+                adminNotificationsPanel.classList.add('active');
+            }
+
+            window.closeAdminNotifications = function() {
+                adminNotificationsPanel.classList.remove('active');
+            }
+            
+            function renderAdminNotifications() {
+                const listDiv = document.getElementById('pending-notifications-list');
+                listDiv.innerHTML = '';
+                if (PENDING_RESERVATIONS.length === 0) {
+                    listDiv.innerHTML = '<p>Nenhuma reserva pendente no momento.</p>';
+                    return;
+                }
+                
+                PENDING_RESERVATIONS.forEach(res => {
+                    const card = document.createElement('div');
+                    card.classList.add('notification-card');
+                    card.innerHTML = `
+                        <p><strong>Nome:</strong> ${res.name}</p>
+                        <p><strong>Período:</strong> ${formatDateToDDMMYYYY(res.startDate)} a ${formatDateToDDMMYYYY(res.endDate)}</p>
+                        <p><strong>Diárias:</strong> ${res.days}</p>
+                        <div class="notification-actions">
+                            <button class="confirm-btn" onclick="confirmReservation(${res.id})">Confirmar</button>
+                            <button class="delete-btn" onclick="deletePendingReservation(${res.id})">Excluir</button>
+                        </div>
+                    `;
+                    listDiv.appendChild(card);
+                });
+            }
+
+            window.confirmReservation = function(id) {
+                const index = PENDING_RESERVATIONS.findIndex(res => res.id === id);
+                if (index === -1) return;
+                const reservation = PENDING_RESERVATIONS[index];
+                
+                if (checkReservationConflict(reservation.startDate, reservation.endDate) === 'confirmed') {
+                    alert('Erro: Esta data foi confirmada por outro administrador enquanto você estava analisando. Exclua a pendente.');
+                    deletePendingReservation(id);
+                    return;
+                }
+
+                RESERVED_DATES_RANGES.push([reservation.startDate, reservation.endDate]);
+                PENDING_RESERVATIONS.splice(index, 1);
+                saveData();
+                renderReservedDates(); 
+                renderAdminNotifications(); 
+                validateAndCalculate(); 
+                alert(`Reserva de ${reservation.name} foi CONFIRMADA e a data bloqueada.`);
+            }
+
+            window.deletePendingReservation = function(id) {
+                if (!confirm('Tem certeza que deseja excluir esta reserva pendente?')) return;
+                const index = PENDING_RESERVATIONS.findIndex(res => res.id === id);
+                if (index === -1) return;
+                const reservationName = PENDING_RESERVATIONS[index].name;
+                PENDING_RESERVATIONS.splice(index, 1);
+                saveData();
+                renderReservedDates(); 
+                renderAdminNotifications();
+                validateAndCalculate(); 
+                alert(`Reserva de ${reservationName} foi EXCLUÍDA.`);
+            }
+
+            // --- FUNÇÕES DO MODAL DE FEEDBACK ---
+            
+            function openFeedbackModal() {
+                feedbackModal.style.display = 'flex';
+                stars.forEach(s => s.classList.remove('selected'));
+                negativeFeedbackDiv.style.display = 'none';
+                sendFeedbackBtn.disabled = true;
+                CURRENT_RATING = 0;
+            }
+
+            window.closeFeedbackModal = function() {
+                 feedbackModal.style.display = 'none';
+                 // Se fechar sem dar feedback, a reserva continua
+                 sendReservationToWhatsapp();
+            }
+            
+            stars.forEach(star => {
+                star.addEventListener('click', () => {
+                    const rating = parseInt(star.getAttribute('data-rating'));
+                    CURRENT_RATING = rating;
+                    
+                    stars.forEach(s => {
+                        const sRating = parseInt(s.getAttribute('data-rating'));
+                        if (sRating <= rating) {
+                            s.classList.add('selected');
+                        } else {
+                            s.classList.remove('selected');
+                        }
+                    });
+                    
+                    if (rating >= 3) {
+                        negativeFeedbackDiv.style.display = 'none';
+                    } else { 
+                        negativeFeedbackDiv.style.display = 'block';
+                    }
+                    sendFeedbackBtn.disabled = false;
+                });
+            });
+
+            sendFeedbackBtn.addEventListener('click', () => {
+                const name = userNameInput.value.trim();
+                if (CURRENT_RATING === 5) {
+                    triggerFireworks();
+                    setTimeout(() => {
+                        feedbackModal.style.display = 'none';
+                        markUserAsFedback(name);
+                        sendReservationToWhatsapp();
+                    }, 1500);
+                } else {
+                    feedbackModal.style.display = 'none';
+                    markUserAsFedback(name);
+                    sendReservationToWhatsapp();
+                }
+            });
+            
+            function triggerFireworks() {
+                const colors = ['#ff0040', '#00ff73', '#00aeff', '#ffbb00', '#ff00ff'];
+                for (let i = 0; i < 30; i++) {
+                    const firework = document.createElement('div');
+                    firework.classList.add('firework');
+                    firework.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    firework.style.left = `${Math.random() * 100}%`;
+                    firework.style.top = `${Math.random() * 100}%`;
+                    firework.style.animationDelay = `${Math.random() * 0.5}s`;
+                    fireworksContainer.appendChild(firework);
+
+                    setTimeout(() => {
+                        firework.remove();
+                    }, 1500);
+                }
+            }
+
+
+            // --- FUNÇÕES DE TEMA E CONFIGURAÇÃO ---
+
+            window.setTheme = function(theme) {
+                const isDark = theme === 'dark';
+                document.body.classList.toggle('dark-mode', isDark);
+                document.documentElement.classList.toggle('dark-mode', isDark); 
+                localStorage.setItem('theme', theme);
+                document.getElementById('settings-panel').classList.remove('open');
+            }
+            
+            window.toggleSettings = function() { 
+                document.getElementById('settings-panel').classList.toggle('open'); 
+                
+                if (IS_ADMIN_ACTIVE) {
+                    adminToolsDiv.classList.add('active');
+                    adminLoginDiv.style.display = 'none';
+                    renderAdminList(); // Garante que a lista de admins esteja atualizada
+                } else {
+                    adminToolsDiv.classList.remove('active');
+                    adminLoginDiv.style.display = 'block';
+                }
+            }
+            
+            // --- LISTENERS E INICIALIZAÇÃO ---
+            loadData();
+            const savedTheme = localStorage.getItem('theme') || 'dark'; 
+            setTheme(savedTheme); 
+            
+            const inputs = document.querySelectorAll('#reservation-form input, #reservation-form select');
+            inputs.forEach(input => input.addEventListener('input', validateAndCalculate));
+            
+            finalizeBtn.addEventListener('click', handleFinalizeClick);
+            
+            validateAndCalculate();
+        });
+    </script>
+
+</body></html>
